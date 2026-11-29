@@ -129,8 +129,8 @@
                                 <!-- Title & Image -->
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        @if($post->image)
-                                            <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 shrink-0">
+                                        @if($post->cover_image)
+                                            <img src="{{ $post->coverImageUrl() }}" alt="{{ $post->title }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 shrink-0">
                                         @else
                                             <div class="w-10 h-10 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0">
                                                 <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

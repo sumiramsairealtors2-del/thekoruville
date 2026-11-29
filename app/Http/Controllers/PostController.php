@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Post;
+use App\Models\WebsitePost;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -13,7 +13,7 @@ class PostController extends Controller
         $submittedQuery = $request->post('q');
         $query = is_string($submittedQuery) ? trim($submittedQuery) : '';
 
-        $posts = Post::publishedForWebsite()
+        $posts = WebsitePost::publishedForWebsite()
             ->when($query !== '', function ($posts) use ($query) {
                 $pattern = '%'.$query.'%';
 
@@ -28,7 +28,7 @@ class PostController extends Controller
         abort_if($page > $posts->lastPage(), 404);
 
         $resultsOnly = $request->ajax();
-        $recentPosts = $resultsOnly ? collect() : Post::publishedForWebsite()
+        $recentPosts = $resultsOnly ? collect() : WebsitePost::publishedForWebsite()
             ->latest()->orderByDesc('id')->take(3)->get();
 
         return view('posts.index', compact('posts', 'query', 'recentPosts'))
@@ -37,13 +37,13 @@ class PostController extends Controller
 
     public function show(string $post)
     {
-        $post = Post::publishedForWebsite()->where('slug', $post)->firstOrFail();
+        $post = WebsitePost::publishedForWebsite()->where('slug', $post)->firstOrFail();
 
         [$content, $toc] = $this->prepareContent($post->content ?? '');
 
         $readMinutes = max(1, (int) ceil(str_word_count(strip_tags($content)) / 200));
 
-        $prevPost = Post::publishedForWebsite()
+        $prevPost = WebsitePost::publishedForWebsite()
             ->where(function ($query) use ($post) {
                 $query->where('created_at', '<', $post->created_at)
                     ->orWhere(function ($query) use ($post) {
@@ -55,7 +55,7 @@ class PostController extends Controller
             ->orderByDesc('id')
             ->first();
 
-        $nextPost = Post::publishedForWebsite()
+        $nextPost = WebsitePost::publishedForWebsite()
             ->where(function ($query) use ($post) {
                 $query->where('created_at', '>', $post->created_at)
                     ->orWhere(function ($query) use ($post) {
@@ -67,7 +67,7 @@ class PostController extends Controller
             ->orderBy('id')
             ->first();
 
-        $related = Post::publishedForWebsite()
+        $related = WebsitePost::publishedForWebsite()
             ->where('id', '!=', $post->id)
             ->orderByDesc('created_at')
             ->take(3)

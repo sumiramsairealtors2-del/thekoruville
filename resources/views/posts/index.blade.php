@@ -68,7 +68,7 @@
               @foreach($recentPosts as $entry)
                 <li>
                   <a href="{{ route('posts.show', $entry) }}">
-                    <img src="{{ $entry->image ? $entry->imageUrl() : asset('assets/img/kv/gallery-900.webp') }}"
+                    <img src="{{ $entry->coverImageUrl() ?? asset('assets/img/kv/gallery-900.webp') }}"
                          alt="" loading="lazy" decoding="async">
                     <span>
                       @if($date = $entry->created_at ?? $entry->updated_at)

@@ -105,38 +105,14 @@
 
                 <div>
                     <label for="category_id" class="block font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wider mb-1">Category ID / Name</label>
-                    <input type="text" id="category_id" name="category_id" value="{{ old('category_id', $post->category_id) }}" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    <input type="number" min="1" id="category_id" name="category_id" value="{{ old('category_id', $post->category_id) }}" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     @error('category_id')
                         <p class="text-xs text-red-600 mt-1.5 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <!-- Featured Image Preview and Input -->
-            <div>
-                <label for="image" class="block font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wider mb-1">Featured Image</label>
-                
-                @if($post->image)
-                    <div class="mb-3 flex items-center gap-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                        <img id="current-image-preview" src="{{ asset('storage/' . $post->image) }}" alt="Current Featured Image" class="w-20 h-20 object-cover rounded-md border border-gray-300 shadow-sm">
-                        <div class="text-xs text-gray-500">
-                            <p class="font-semibold text-gray-700">Current Image</p>
-                            <p class="truncate max-w-xs mt-0.5">{{ $post->image }}</p>
-                            <p class="text-gray-400 mt-1">Upload a new image below to replace it.</p>
-                        </div>
-                    </div>
-                @endif
-
-                <input type="file" id="image" name="image" accept="image/*" onchange="previewImage(event)" class="block w-full text-xs sm:text-sm text-gray-500 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                @error('image')
-                    <p class="text-xs text-red-600 mt-1.5 font-medium">{{ $message }}</p>
-                @enderror
-
-                <!-- Dynamic Preview for new uploaded image -->
-                <div class="mt-3">
-                    <img id="new-image-preview" src="#" alt="New Image Preview" class="hidden max-h-48 w-auto object-cover rounded-lg border border-gray-200 shadow-sm">
-                </div>
-            </div>
+            @include('admin.posts.image-fields', ['post' => $post])
 
             <!-- Content Field with Rich Text Editor -->
             <div>
@@ -246,17 +222,18 @@
         });
 
         // Live preview for replacing featured image
-        function previewImage(event) {
-            const input = event.target;
-            const preview = document.getElementById('new-image-preview');
-
-            if (input.files && input.files[0]) {
-                preview.src = URL.createObjectURL(input.files[0]);
-                preview.classList.remove('hidden');
-            } else {
-                preview.src = '#';
-                preview.classList.add('hidden');
+        function previewImage(input) {
+            const preview = document.getElementById(input.id + '-preview');
+            if (preview.hasAttribute('src')) {
+                URL.revokeObjectURL(preview.src);
+                preview.removeAttribute('src');
             }
+
+            const file = input.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+            }
+            preview.classList.toggle('hidden', !file);
         }
     </script>
 </body>

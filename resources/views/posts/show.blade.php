@@ -3,8 +3,7 @@
 @php
   $published = $post->created_at ?? $post->updated_at;
   $excerpt = $post->meta_description ?: Str::limit(strip_tags($post->content ?? ''), 190);
-  $hasCover = $post->image && ($post->getConnectionName() === 'live_blog' || is_file(public_path('storage/'.$post->image)));
-  $coverImage = $hasCover ? $post->imageUrl() : null;
+  $coverImage = $post->coverImageUrl();
   $pageUrl = url()->current();
   $canonical = $post->canonical_url ?: $pageUrl;
   $shareUrl = rawurlencode($pageUrl);

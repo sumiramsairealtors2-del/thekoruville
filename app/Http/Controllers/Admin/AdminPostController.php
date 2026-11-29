@@ -3,126 +3,113 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Post;
+use App\Models\WebsitePost;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use RuntimeException;
+use Throwable;
 
 class AdminPostController extends Controller
 {
-    // List all posts
     public function index()
     {
-        $posts = Post::latest()->get();
+        $posts = WebsitePost::latest()->get();
+
         return view('admin.posts.index', compact('posts'));
     }
 
-    // Form to create a post
     public function create()
     {
         return view('admin.posts.create');
     }
 
-    // Save new post to database
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'nullable|string|unique:posts,slug',
-            'meta_title'       => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string',
-            'content'          => 'required',
-            'image'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'category_id'      => 'nullable|string|max:255', // Changed from integer to text string
-            'tags'             => 'nullable|string',
-            'schema'           => 'nullable|string',
-            'is_published'     => 'nullable|boolean',
-        ]);
-
-        // Generate Slug
-        $slug = $request->filled('slug') 
-            ? Str::slug($request->slug) 
-            : Str::slug($request->title);
-        
-        $validated['slug'] = $slug;
-
-        // Auto-generate canonical_url based on the post URL
-        $validated['canonical_url'] = url('/blog/' . $slug);
-
-        // Handle Image Upload
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('blog_images', 'public');
-        }
-
-        $validated['is_published'] = $request->has('is_published');
-
-        Post::create($validated);
+        $this->savePost($request, new WebsitePost);
 
         return redirect()->route('admin.posts.index')->with('success', 'Blog post created successfully!');
     }
 
-    // View single post in admin panel
-    public function show(Post $post)
+    public function show(WebsitePost $post)
     {
         return view('admin.posts.show', compact('post'));
     }
 
-    // Form to edit existing post
-    public function edit(Post $post)
+    public function edit(WebsitePost $post)
     {
         return view('admin.posts.edit', compact('post'));
     }
 
-    // Update existing post in database
-    public function update(Request $request, Post $post)
+    public function update(Request $request, WebsitePost $post)
     {
-        $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'nullable|string|unique:posts,slug,' . $post->id,
-            'meta_title'       => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string',
-            'content'          => 'required',
-            'image'            => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'category_id'      => 'nullable|string|max:255', // Changed from integer to text string
-            'tags'             => 'nullable|string',
-            'schema'           => 'nullable|string',
-            'is_published'     => 'nullable|boolean',
-        ]);
-
-        // Generate Slug
-        $slug = $request->filled('slug') 
-            ? Str::slug($request->slug) 
-            : Str::slug($request->title);
-
-        $validated['slug'] = $slug;
-
-        // Keep or auto-generate canonical_url
-        $validated['canonical_url'] = url('/blog/' . $slug);
-
-        // Handle new image upload & delete old image
-        if ($request->hasFile('image')) {
-            if ($post->image && Storage::disk('public')->exists($post->image)) {
-                Storage::disk('public')->delete($post->image);
-            }
-            $validated['image'] = $request->file('image')->store('blog_images', 'public');
-        }
-
-        $validated['is_published'] = $request->has('is_published');
-
-        $post->update($validated);
+        $this->savePost($request, $post);
 
         return redirect()->route('admin.posts.index')->with('success', 'Blog post updated successfully!');
     }
 
-    // Delete post
-    public function destroy(Post $post)
+    public function destroy(WebsitePost $post)
     {
-        if ($post->image && Storage::disk('public')->exists($post->image)) {
-            Storage::disk('public')->delete($post->image);
-        }
-
         $post->delete();
 
         return redirect()->route('admin.posts.index')->with('success', 'Blog post deleted successfully!');
+    }
+
+    private function savePost(Request $request, WebsitePost $post): void
+    {
+        $slugRule = Rule::unique(WebsitePost::class, 'slug');
+        if ($post->exists) {
+            $slugRule->ignore($post);
+        }
+
+        $imageRule = ($post->exists ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png,webp|max:2048';
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'slug' => 'nullable|string|max:255',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string',
+            'canonical_url' => 'nullable|url:http,https|max:255',
+            'content' => 'required|string',
+            'cover_image' => $imageRule,
+            'homepage_image' => $imageRule,
+            'category_id' => 'nullable|integer|min:1',
+            'tags' => 'nullable|string',
+            'schema' => 'nullable|string',
+            'is_published' => 'nullable|boolean',
+        ]);
+
+        $slug = Str::slug($validated['slug'] ?? $validated['title']);
+        validator(['slug' => $slug], ['slug' => ['required', 'max:255', $slugRule]])->validate();
+
+        $validated['slug'] = $slug;
+        $validated['canonical_url'] ??= route('posts.show', ['post' => $slug]);
+        $validated['is_published'] = $request->boolean('is_published');
+
+        $uploadedPaths = [];
+
+        try {
+            foreach (['cover_image', 'homepage_image'] as $field) {
+                unset($validated[$field]);
+
+                if ($request->hasFile($field)) {
+                    $path = $request->file($field)->store('website_blog_images', 'public');
+
+                    if ($path === false) {
+                        throw new RuntimeException('Could not store the blog image.');
+                    }
+
+                    $validated[$field] = $path;
+                    $uploadedPaths[] = $path;
+                }
+            }
+
+            $post->fill($validated)->save();
+        } catch (Throwable $exception) {
+            Storage::disk('public')->delete($uploadedPaths);
+
+            throw $exception;
+        }
     }
 }

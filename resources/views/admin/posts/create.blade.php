@@ -94,27 +94,15 @@
                 </div>
 
                 <div>
-                    <label for="category_id" class="block font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wider mb-1">Category</label>
-                    <input type="text" id="category_id" name="category_id" value="{{ old('category_id') }}" placeholder="e.g. Technology, Tutorials" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                    <label for="category_id" class="block font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wider mb-1">Category ID</label>
+                    <input type="number" min="1" id="category_id" name="category_id" value="{{ old('category_id') }}" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
                     @error('category_id')
                         <p class="text-xs text-red-600 mt-1.5 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <!-- Featured Image Upload & Live Preview -->
-            <div>
-                <label for="image" class="block font-semibold text-xs sm:text-sm text-gray-700 uppercase tracking-wider mb-1">Featured Image</label>
-                <input type="file" id="image" name="image" accept="image/*" onchange="previewImage(event)" class="block w-full text-xs sm:text-sm text-gray-500 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 focus:outline-none file:mr-4 file:py-2.5 file:px-4 file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                @error('image')
-                    <p class="text-xs text-red-600 mt-1.5 font-medium">{{ $message }}</p>
-                @enderror
-
-                <!-- Preview Box -->
-                <div class="mt-3">
-                    <img id="image-preview" src="#" alt="Featured Image Preview" class="hidden max-h-48 w-auto object-cover rounded-lg border border-gray-200 shadow-sm">
-                </div>
-            </div>
+            @include('admin.posts.image-fields', ['post' => null])
 
             <!-- Advanced Content Field with Word Toolbar -->
             <div>
@@ -248,17 +236,18 @@
         });
 
         // Image Preview Function
-        function previewImage(event) {
-            const input = event.target;
-            const preview = document.getElementById('image-preview');
-
-            if (input.files && input.files[0]) {
-                preview.src = URL.createObjectURL(input.files[0]);
-                preview.classList.remove('hidden');
-            } else {
-                preview.src = '#';
-                preview.classList.add('hidden');
+        function previewImage(input) {
+            const preview = document.getElementById(input.id + '-preview');
+            if (preview.hasAttribute('src')) {
+                URL.revokeObjectURL(preview.src);
+                preview.removeAttribute('src');
             }
+
+            const file = input.files[0];
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+            }
+            preview.classList.toggle('hidden', !file);
         }
     </script>
 </body>

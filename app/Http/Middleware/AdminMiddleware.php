@@ -10,8 +10,11 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Check if user is logged in AND is an admin
-        if (!auth()->check() || !auth()->user()->is_admin) {
+        if (!$request->user()) {
+            return redirect()->guest(route('admin.login'));
+        }
+
+        if (!$request->user()->is_admin) {
             abort(403, 'Unauthorized access. Admins only.');
         }
 

@@ -1,8 +1,11 @@
 <x-guest-layout>
+    @if($adminLogin ?? false)
+        <h1 class="mb-4 text-xl font-semibold">{{ __('Admin login') }}</h1>
+    @endif
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route(($adminLogin ?? false) ? 'admin.login' : 'login') }}">
         @csrf
 
         <!-- Email Address -->

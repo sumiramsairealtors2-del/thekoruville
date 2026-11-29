@@ -5,7 +5,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\Admin\AdminPostController;
-use App\Models\Post;
+use App\Models\WebsitePost;
 
 
 /*
@@ -80,7 +80,7 @@ Route::get('/sitemap.xml', function () {
     |--------------------------------------------------------------------------
     */
 
-    $posts = Post::publishedForWebsite()
+    $posts = WebsitePost::publishedForWebsite()
         ->orderByDesc('updated_at')
         ->get();
 
@@ -386,7 +386,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'admin'])
+Route::middleware('admin')
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

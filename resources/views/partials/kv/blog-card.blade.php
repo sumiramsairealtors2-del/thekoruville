@@ -1,6 +1,6 @@
 <article class="kv-postcard blog-post">
   <a href="{{ route('posts.show', $entry) }}" class="kv-postcard__media" tabindex="-1" aria-hidden="true">
-    <img src="{{ $entry->image ? $entry->imageUrl() : asset('assets/img/kv/gallery-900.webp') }}"
+    <img src="{{ $entry->coverImageUrl() ?? asset('assets/img/kv/gallery-900.webp') }}"
          alt="" loading="lazy" decoding="async">
   </a>
   <div class="kv-postcard__body">

@@ -96,15 +96,16 @@
                     {{ $post->title }}
                 </h1>
 
-                <!-- Featured Image -->
-                @if($post->image)
-                    <div class="space-y-2">
-                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Featured Image</p>
-                        <div class="overflow-hidden rounded-lg border border-gray-200 max-h-96 bg-gray-50 flex items-center justify-center">
-                            <img src="{{ asset('storage/' . $post->image) }}" alt="{{ $post->title }}" class="w-full h-full object-cover">
+                @foreach(['cover_image' => 'Blog cover', 'homepage_image' => 'Homepage image'] as $field => $label)
+                    @if($post->{$field})
+                        <div class="space-y-2">
+                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">{{ $label }}</p>
+                            <div class="overflow-hidden rounded-lg border border-gray-200 max-h-96 bg-gray-50 flex items-center justify-center">
+                                <img src="{{ $field === 'cover_image' ? $post->coverImageUrl() : $post->homepageImageUrl() }}" alt="{{ $post->title }}" class="w-full h-full object-cover">
+                            </div>
                         </div>
-                    </div>
-                @endif
+                    @endif
+                @endforeach
 
                 <!-- Formatted HTML Article Content (from CKEditor) -->
                 <div class="pt-4 border-t border-gray-100">

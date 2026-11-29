@@ -372,14 +372,14 @@
 
 {{-- ==================================================== BLOG ==================================================== --}}
 @php
-  $posts = \App\Models\Post::publishedForWebsite()->latest()->take(3)->get();
+  $posts = \App\Models\WebsitePost::publishedForWebsite()->latest()->take(3)->get();
   $featured = $posts->first();
 
   $postSummary = function ($post) {
       return $post->meta_description ?? \Illuminate\Support\Str::limit(strip_tags($post->content ?? ''), 100);
   };
   $postImage = function ($post, $fallback = 'assets/img/kv/gallery-1440.webp') {
-      return $post && $post->image ? $post->imageUrl() : asset($fallback);
+      return $post?->homepageImageUrl() ?? asset($fallback);
   };
 
   $featuredTitle = $featured?->title ?? '';
@@ -441,11 +441,7 @@
              data-copy="{{ $postSummary($post) }}"
              data-url="{{ url('/blog/'.$post->slug) }}">
             <div class="kv-post__media">
-              @if($post->image)
-                <img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" loading="lazy">
-              @else
-                <img src="{{ asset('assets/img/kv/gallery-900.webp') }}" alt="{{ $post->title }}" loading="lazy">
-              @endif
+              <img src="{{ $postImage($post, 'assets/img/kv/gallery-900.webp') }}" alt="{{ $post->title }}" loading="lazy">
             </div>
             <div class="kv-post__body">
               @include('partials.kv.crown', ['shapeClass' => 'kv-post__crown', 'shapeVariant' => 'crown'])

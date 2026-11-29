@@ -31,6 +31,20 @@ class AuthenticatedSessionController extends Controller
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
+    public function createAdmin(): View
+    {
+        return view('auth.login', ['adminLogin' => true]);
+    }
+
+    public function storeAdmin(LoginRequest $request): RedirectResponse
+    {
+        $request->authenticate(adminOnly: true);
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('admin.posts.index'));
+    }
+
     /**
      * Destroy an authenticated session.
      */
