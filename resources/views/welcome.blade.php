@@ -168,7 +168,7 @@
 {{-- ============================================ WHY THIS LOCATION ============================================ --}}
 <section class="kv-panel kv-panel--olive kv-location" id="why-this-location" aria-labelledby="kvLocationTitle">
   <figure class="kv-location__media" data-mv="fade">
-    <img src="{{ asset('assets/img/koru_villa_1.webp') }}"
+    <img src="{{ asset('assets/img/koru_villa_2.webp') }}"
          width="1408" height="768"
          alt="Illustration of the hills and reservoir near Kilawali" loading="lazy">
     <figcaption>Kilawali, Uttarakhand</figcaption>

@@ -44,6 +44,20 @@
     letter-spacing: .06em;
     text-align: center;
     white-space: normal;
+    transition: background-color .3s var(--kv-ease), color .3s var(--kv-ease), border-color .3s var(--kv-ease);
+  }
+
+  .pricing-page .kv-btn:is(:hover, :focus-visible) {
+    --btn-bg: var(--kv-gold-soft);
+    --btn-fg: var(--kv-ink);
+    border-color: var(--kv-gold-soft);
+    transform: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pricing-page .kv-btn { transition: none; }
   }
 
   .pricing-page .pricing-section { padding: clamp(26px, 4vw, 60px) var(--pricing-padding); border-bottom: 1px solid var(--pricing-line); scroll-margin-top: calc(var(--kv-header) + 20px); }
@@ -146,24 +160,47 @@
     overflow: hidden;
     border: 1px solid var(--pricing-line);
     border-radius: 18px;
-    background: #f8f5ea;
+    background: var(--pricing-paper);
+    box-shadow: var(--kv-shadow-soft);
+  }
+
+  .pricing-page .pricing-table table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .pricing-page .pricing-table col:first-child { width: 25%; }
+  .pricing-page .pricing-table caption {
+    padding: clamp(12px, 2vw, 24px);
+    background: var(--kv-olive);
+    color: var(--kv-cream-3);
+    font-size: clamp(1rem, 1.7vw, 1.35rem);
+    text-align: start;
   }
 
   .pricing-page .pricing-table :is(th, td) {
     padding: clamp(12px, 1.5vw, 22px);
-    vertical-align: top;
-    line-height: 1.45;
+    border-bottom: 1px solid var(--pricing-line);
+    vertical-align: middle;
+    text-align: center;
+    line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
 
-  .pricing-page .pricing-table thead th { background: var(--kv-olive); color: var(--kv-cream-3); font-size: .8rem; letter-spacing: .06em; }
-  .pricing-page .pricing-table th[scope="row"] { color: var(--kv-ink); font-size: 1rem; letter-spacing: 0; text-transform: none; background: none; }
-  .pricing-page .pricing-table tbody tr:nth-child(even) { background: #31392208; }
-  .pricing-page .pricing-table tbody tr:last-child th { border-bottom: 0; }
-  .pricing-page .pricing-table small { display: block; color: var(--kv-body); font-weight: 400; }
-  .pricing-page .kv-table-note { margin-top: 12px; }
-  .pricing-page .pricing-feature-section { background: var(--kv-cream); }
-  .pricing-page .pricing-feature-section .pricing-heading { margin-inline: auto; text-align: center; }
+  .pricing-page .pricing-table thead { background: #e5e8da; }
+  .pricing-page .pricing-table thead th { color: var(--kv-olive); font-size: clamp(.95rem, 1.8vw, 1.4rem); font-weight: 500; }
+  .pricing-page .pricing-table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--pricing-line); }
+  .pricing-page .pricing-table tr > :first-child { text-align: start; font-size: .9rem; }
+  .pricing-page .pricing-table tbody th { font-weight: 600; }
+  .pricing-page .pricing-table tbody tr:last-child > * { border-bottom: 0; }
+  .pricing-page .pricing-table small { display: block; margin-top: 3px; color: var(--kv-body); font-size: .8em; font-weight: 400; }
+  .pricing-page .pricing-table .pricing-area-row { background: #f0ebd9; }
+  .pricing-page .pricing-area-row strong { display: block; font-size: clamp(1.1rem, 2.3vw, 1.85rem); font-weight: 500; }
+  .pricing-page .kv-table-note { margin-top: 14px; max-width: 70ch; }
+  .pricing-page .pricing-feature-section { background: #e5e8da; }
+  .pricing-page .pricing-feature-section .pricing-heading { margin-bottom: clamp(22px, 3vw, 40px); }
   .pricing-page .pricing-resources .pricing-shell {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -173,53 +210,46 @@
 
   .pricing-page .pricing-resources .pricing-heading { margin: 0; }
   .pricing-page .pricing-features {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 8px;
-    padding: clamp(8px, 1.5vw, 20px);
-    border-radius: 18px;
-    /* background: #e4e7d8; */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(20px, 4vw, 56px);
   }
 
-  .pricing-page .pricing-features article {
-    grid-column: span 4;
+  .pricing-page .pricing-feature-lead {
     display: grid;
-    grid-template-rows: clamp(135px, 17vw, 238px) auto auto;
-    align-items: start;
-    border-radius: 10px;
+    grid-template-rows: auto 1fr;
+    margin-bottom: clamp(16px, 2.5vw, 32px);
+    border-radius: 18px;
     overflow: hidden;
-    background: var(--pricing-paper);
+    background: var(--kv-olive);
+    color: var(--kv-cream-3);
   }
 
-  .pricing-page .pricing-features article:is(:first-child, :last-child) { grid-column: span 5; }
-  .pricing-page .pricing-features article:is(:nth-child(3), :nth-child(4)) { grid-column: span 3; }
-  .pricing-page .pricing-features img {
+  .pricing-page .pricing-feature-lead img {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 2 / 1;
     object-fit: cover;
   }
 
-  .pricing-page .pricing-features h3 { padding: 14px clamp(12px, 1.5vw, 22px); }
-  .pricing-page .pricing-feature-copy p { padding: 0 clamp(12px, 1.5vw, 22px) 16px; }
-
-  @media (hover: hover) and (pointer: fine) {
-    .pricing-page .pricing-features { align-items: start; }
-    .pricing-page .pricing-feature-copy {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows .3s ease, opacity .25s ease;
-    }
-
-    .pricing-page .pricing-feature-copy > div { overflow: hidden; }
-    .pricing-page .pricing-features article:is(:hover, :focus-within) .pricing-feature-copy {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
+  .pricing-page .pricing-feature-lead .pricing-feature-copy { padding: clamp(18px, 3vw, 36px); }
+  .pricing-page .pricing-feature-lead h3 { font-size: clamp(1.35rem, 2.3vw, 2rem); }
+  .pricing-page .pricing-feature-lead p { color: inherit; }
+  .pricing-page .pricing-feature-detail {
+    display: grid;
+    grid-template-columns: clamp(78px, 11vw, 150px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(12px, 2vw, 24px);
+    padding-block: clamp(14px, 2vw, 24px);
+    border-top: 1px solid var(--pricing-line);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pricing-page .pricing-feature-copy { transition: none; }
+  .pricing-page .pricing-feature-detail img {
+    width: 100%;
+    aspect-ratio: 1.2;
+    object-fit: cover;
+    border-radius: 10px;
   }
+
+  .pricing-page .pricing-feature-copy p { margin-top: 8px; font-size: .94rem; }
   .pricing-page .pricing-resources { background: var(--kv-olive); color: var(--kv-cream-3); }
   .pricing-page .pricing-resources .pricing-heading p { color: inherit; }
   .pricing-page .pricing-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
@@ -240,22 +270,53 @@
   .pricing-page .pricing-document-meta { width: 100%; padding-top: 10px; border-top: 1px solid var(--pricing-line); font-size: .875rem; }
   .pricing-page .pricing-documents .kv-btn { margin-top: auto; border-radius: 999px; }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .pricing-page .pricing-hero .kv-diagonal-hero-copy:not(:focus-within) > *,
+    .pricing-page .kv-page-reveal.is-in:not(:focus-within) {
+      animation: pricing-enter .65s var(--kv-ease) var(--pricing-delay, 0ms) backwards;
+    }
+
+    .pricing-page .pricing-hero h1 { --pricing-delay: 65ms; }
+    .pricing-page .pricing-hero p { --pricing-delay: 130ms; }
+    .pricing-page .pricing-hero .kv-diagonal-hero-actions { --pricing-delay: 195ms; }
+    .pricing-page :is(.pricing-villas, .pricing-features, .pricing-documents) > article:nth-child(even),
+    .pricing-page .pricing-comparison-intro img { --pricing-delay: 90ms; }
+
+    .pricing-page .pricing-table.kv-page-reveal.is-in { animation: none; }
+    .pricing-page .pricing-table.is-in tbody tr {
+      animation: pricing-row-enter .55s var(--kv-ease) var(--pricing-delay, 0ms) backwards;
+    }
+
+    .pricing-page .pricing-table tbody tr:nth-child(2) { --pricing-delay: 90ms; }
+    .pricing-page .pricing-table tbody tr:nth-child(3) { --pricing-delay: 180ms; }
+
+    @keyframes pricing-enter {
+      from { opacity: .48; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes pricing-row-enter {
+      from { opacity: .4; }
+      to { opacity: 1; }
+    }
+  }
+
   @media (max-width: 900px) {
     .pricing-page .pricing-resources .pricing-shell { grid-template-columns: 1fr; }
-    .pricing-page .pricing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .pricing-page .pricing-features article:nth-child(n) { grid-column: span 1; }
   }
 
   @media (max-width: 720px) {
     .pricing-page :is(.pricing-villas, .pricing-comparison-intro) { grid-template-columns: 1fr; }
-    .pricing-page .pricing-villas { gap: 28px; }
+    .pricing-page .pricing-villas { gap: 24px; }
+    .pricing-page .pricing-villas article + article { padding-top: 24px; border-top: 1px solid var(--pricing-line); }
+    .pricing-page .pricing-features { grid-template-columns: 1fr; }
   }
 
   @media (max-width: 480px) {
-    .pricing-page :is(.pricing-features, .pricing-documents) { grid-template-columns: 1fr; }
-    .pricing-page .pricing-features article { grid-template-rows: clamp(130px, 45vw, 200px) auto auto; }
-    .pricing-page .pricing-table :is(th, td) { padding: 10px 4px; font-size: .75rem; letter-spacing: 0; overflow-wrap: anywhere; }
-    .pricing-page .pricing-table th[scope="row"] { font-size: .8rem; }
+    .pricing-page .pricing-documents { grid-template-columns: 1fr; }
+    .pricing-page .pricing-table :is(th, td) { padding: 10px 4px; font-size: .8rem; overflow-wrap: anywhere; }
+    .pricing-page .pricing-table tr > :first-child { font-size: .75rem; }
+    .pricing-page :is(.pricing-documents, .pricing-villa-copy) .kv-btn { width: 100%; }
   }
 </style>
 @include('partials.kv.diagonal-hero-styles')
@@ -290,14 +351,14 @@
 
   <section id="villa-floor-plans" class="pricing-section pricing-villa-section" aria-labelledby="villa-floor-plans-title">
     <div class="pricing-shell">
-      <div class="pricing-heading">
+      <div class="pricing-heading kv-page-reveal">
         <h2 id="villa-floor-plans-title">Villa Floor Plans</h2>
         <a href="#plot-sizes">Compare plot sizes</a>
       </div>
       <div class="pricing-villas">
         @foreach ($plots as $plot)
           <article>
-            <div class="pricing-villa-image">
+            <div class="pricing-villa-image kv-page-reveal">
               <div class="pricing-villa-title">
                 <span class="pricing-label">Villa Type {{ $plot['type'] }}</span>
                 <h3>{{ $plot['heading'] }}</h3>
@@ -325,34 +386,46 @@
   <section id="plot-sizes" class="pricing-section pricing-comparison" aria-labelledby="plot-sizes-title">
     <div class="pricing-shell">
       <div class="pricing-comparison-intro">
-        <div class="pricing-heading">
+        <div class="pricing-heading kv-page-reveal">
           <h2 id="plot-sizes-title">Residential Plots Near Jim Corbett: Mayoora, Mriga & Simha</h2>
           <p class="pricing-range"><strong>(111-139) sq.yd</strong> Plots Onwards</p>
           <p>Every villa at The Koru Ville is a ground-floor + first-floor duplex with its own private pool. You choose the category that fits your plot size and the number of people who will stay. The Koru Ville team then builds it to that category’s fixed design, so all three sit in the same resort-style layout. To learn about residential plot prices near Jim Corbett, don’t hesitate to connect with our dedicated team.</p>
         </div>
-        <img src="{{ asset('assets/img/kv/gallery-1920.webp') }}" width="1920" height="816"
+        <img class="kv-page-reveal" src="{{ asset('assets/img/kv/gallery-1920.webp') }}" width="1920" height="816"
              alt="Illustrated site layout for The Koru Ville" loading="lazy" decoding="async">
       </div>
-      <div class="pricing-table">
-        <table class="kv-area-table" aria-labelledby="plot-sizes-title" aria-describedby="plot-size-note">
+      <div class="pricing-table kv-page-reveal">
+        <table aria-describedby="plot-size-note">
+          <caption>Plot size comparison</caption>
+          <colgroup><col><col span="3"></colgroup>
           <thead>
             <tr>
               <th scope="col">Villa type</th>
-              <th scope="col">Dimensions</th>
-              <th scope="col">Plot area</th>
-              <th scope="col">Plots in layout</th>
+              @foreach ($plots as $plot)
+                <th scope="col">{{ $plot['villa'] }}<small>Type {{ $plot['type'] }}</small></th>
+              @endforeach
             </tr>
           </thead>
           <tbody>
-            @foreach ($plots as $plot)
-              @php($area = 25 * $plot['depth'])
-              <tr>
-                <th scope="row">{{ $plot['villa'] }} <small>Type {{ $plot['type'] }}</small></th>
+            <tr class="pricing-area-row">
+              <th scope="row">Plot area</th>
+              @foreach ($plots as $plot)
+                @php($area = 25 * $plot['depth'])
+                <td><strong>{{ round($area / 9) }}</strong> sq yd <small>{{ number_format($area) }} sq ft</small></td>
+              @endforeach
+            </tr>
+            <tr>
+              <th scope="row">Dimensions</th>
+              @foreach ($plots as $plot)
                 <td>25 × {{ $plot['depth'] }} ft</td>
-                <td>{{ number_format($area) }} sq ft <small>Approx. {{ round($area / 9) }} sq yd</small></td>
+              @endforeach
+            </tr>
+            <tr>
+              <th scope="row">Plots in layout</th>
+              @foreach ($plots as $plot)
                 <td>{{ $plot['count'] }}</td>
-              </tr>
-            @endforeach
+              @endforeach
+            </tr>
           </tbody>
         </table>
       </div>
@@ -362,51 +435,51 @@
 
   <section class="pricing-section pricing-feature-section" aria-labelledby="pricing-plots-title" id="plots">
     <div class="pricing-shell">
-      <div class="pricing-heading">
+      <div class="pricing-heading kv-page-reveal">
         <h2 id="pricing-plots-title">Resort-Themed Residential Plots in Kashipur, Uttarakhand</h2>
         <p>A resort-themed plotted community designed for the way you want to live, gather and build.</p>
       </div>
       <div class="pricing-features">
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-lead">
           <img src="{{ asset('assets/img/kv/gallery-1920.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>Resort-Themed Residential Plots in Kashipur</h3>
           <div class="pricing-feature-copy">
-            <div><p>Choose from plots starting at 111 sq. yd., with 125 and 139 sq. yd. options, all planned within a resort-inspired layout rather than a conventional residential grid.</p></div>
+            <h3>Three plot sizes, one resort layout</h3>
+            <p>Choose from plots starting at 111 sq. yd., with 125 and 139 sq. yd. options, all planned within a resort-inspired layout rather than a conventional residential grid.</p>
           </div>
         </article>
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-lead">
           <img src="{{ asset('assets/img/kv/why-1040.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>Restaurant-Themed Plot Cluster</h3>
           <div class="pricing-feature-copy">
-            <div><p>A dedicated cluster of restaurant-themed plots is planned around open dining areas and shared gathering spots for owners who think of their home as somewhere to host as much as somewhere to live.</p></div>
+            <h3>Restaurant-Themed Plot Cluster</h3>
+            <p>A dedicated cluster of restaurant-themed plots is planned around open dining areas and shared gathering spots for owners who think of their home as somewhere to host as much as somewhere to live.</p>
           </div>
         </article>
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-detail">
           <img src="{{ asset('assets/img/kv/kr2.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>Gated, Resort-Style Infrastructure</h3>
           <div class="pricing-feature-copy">
-            <div><p>Wide internal roads, a secured boundary wall, clearly marked plot divisions, and shared resort-style common areas define the layout — built around green, open surroundings.</p></div>
+            <h3>Gated, Resort-Style Infrastructure</h3>
+            <p>Wide internal roads, a secured boundary wall, clearly marked plot divisions, and shared resort-style common areas define the layout — built around green, open surroundings.</p>
           </div>
         </article>
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-detail">
           <img src="{{ asset('assets/img/kv/plot-1-860.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>Build It Around Your Life</h3>
           <div class="pricing-feature-copy">
-            <div><p>Give a shape to your plot into a luxury villa through three resort-themed designs: Simha, Mrigha, and Mayoora.</p></div>
+            <h3>Build It Around Your Life</h3>
+            <p>Give a shape to your plot into a luxury villa through three resort-themed designs: Simha, Mrigha, and Mayoora.</p>
           </div>
         </article>
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-detail">
           <img src="{{ asset('assets/img/kv/why-800.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>A Destination That Pauses Fast-Paced Life</h3>
           <div class="pricing-feature-copy">
-            <div><p>Jim Corbett has been a central attraction for wildlife enthusiasts and travellers for generations. Its forests, open landscapes, and slower pace offer a natural escape from the constant rush of city life.</p></div>
+            <h3>A Destination That Pauses Fast-Paced Life</h3>
+            <p>Jim Corbett has been a central attraction for wildlife enthusiasts and travellers for generations. Its forests, open landscapes, and slower pace offer a natural escape from the constant rush of city life.</p>
           </div>
         </article>
-        <article tabindex="0">
+        <article class="kv-page-reveal pricing-feature-detail">
           <img src="{{ asset('assets/img/kv/gallery-900.webp') }}" alt="" loading="lazy" decoding="async">
-          <h3>A Destination in Its Early Chapter</h3>
           <div class="pricing-feature-copy">
-            <div><p>Compared to established hill stations like Nainital or Mussoorie, the Kashipur–Ramnagar corridor is still developing, with rail connectivity such as the new Ramnagar–Dehradun Express taking shape around it.</p></div>
+            <h3>A Destination in Its Early Chapter</h3>
+            <p>Compared to established hill stations like Nainital or Mussoorie, the Kashipur–Ramnagar corridor is still developing, with rail connectivity such as the new Ramnagar–Dehradun Express taking shape around it.</p>
           </div>
         </article>
       </div>
@@ -415,19 +488,19 @@
 
   <section id="pricing-documents" class="pricing-section pricing-resources" aria-labelledby="pricing-documents-title">
     <div class="pricing-shell">
-      <div class="pricing-heading">
+      <div class="pricing-heading kv-page-reveal">
         <h2 id="pricing-documents-title">Price List &amp; Site Layout</h2>
         <p>*Pricing shared only after unlock &mdash; illustrative rates are not published.</p>
       </div>
       <div class="pricing-documents">
-        <article>
+        <article class="kv-page-reveal">
           <h3>Price List</h3>
           <p class="pricing-starting-price"><strong>Starting Price</strong> 34,990*/Sq.Yd</p>
           <p>Get the current, plot-wise price breakup for residential and restaurant-themed plots.</p>
           <p class="pricing-document-meta">Residential Plots · Restaurant-Themed Cluster</p>
           <button type="button" class="kv-btn kv-btn--olive" data-kv-open="unlock" data-unlock="price" data-document-request>Request price list</button>
         </article>
-        <article>
+        <article class="kv-page-reveal">
           <h3>Layout Plan</h3>
           <p>Share a few details to unlock the full site layout and plot numbering for The Koru Ville.</p>
           <p class="pricing-document-meta">Kilawali, Kashipur · 111 / 125 / 139 sq.yd · Gated Boundary</p>

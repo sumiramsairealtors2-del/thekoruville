@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class PostController extends Controller
 {
-    public function index()
+    public function index(Request $request, int $page = 1)
     {
-        $submittedQuery = request()->query('q');
+        $submittedQuery = $request->post('q');
         $query = is_string($submittedQuery) ? trim($submittedQuery) : '';
 
         $posts = Post::publishedForWebsite()
@@ -22,13 +23,11 @@ class PostController extends Controller
                         ->orWhereLike('meta_description', $pattern);
                 });
             })
-            ->latest()->orderByDesc('id')->paginate(6);
+            ->latest()->orderByDesc('id')->paginate(6, ['*'], 'page', $page);
 
-        if ($query !== '') {
-            $posts->appends(['q' => $query]);
-        }
+        abort_if($page > $posts->lastPage(), 404);
 
-        $resultsOnly = request()->query('_results') === '1';
+        $resultsOnly = $request->ajax();
         $recentPosts = $resultsOnly ? collect() : Post::publishedForWebsite()
             ->latest()->orderByDesc('id')->take(3)->get();
 
@@ -136,6 +135,53 @@ class PostController extends Controller
             $html,
         );
 
-        return [$html, $toc];
+        return [$this->formatFaqSections($html), $toc];
+    }
+
+    private function formatFaqSections(string $html): string
+    {
+        return preg_replace_callback(
+            '/(<h2\b[^>]*>(.*?)<\/h2>)(.*?)(?=<h2\b|\z)/is',
+            function (array $section): string {
+                $heading = Str::squish(html_entity_decode(strip_tags($section[2]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                if (!preg_match('/^(?:FAQs?(?: section)?|Frequently Asked Questions)\s*:?$/i', $heading)) {
+                    return $section[0];
+                }
+
+                $body = $section[3];
+                preg_match_all(
+                    '/<p\b[^>]*>\s*<(strong|b)\b[^>]*>((?:(?!<\/p>).)*?)<\/\1>\s*<\/p>|<h3\b[^>]*>(.*?)<\/h3>/is',
+                    $body,
+                    $matches,
+                    PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL,
+                );
+
+                $questions = [];
+                foreach ($matches as $match) {
+                    $text = Str::squish(html_entity_decode(strip_tags($match[2][0] ?? $match[3][0]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                    if (str_ends_with($text, '?')) {
+                        $questions[] = ['text' => $text, 'offset' => $match[0][1], 'end' => $match[0][1] + strlen($match[0][0])];
+                    }
+                }
+
+                if (!$questions) {
+                    return $section[0];
+                }
+
+                $items = [];
+                foreach ($questions as $index => $question) {
+                    $next = $questions[$index + 1]['offset'] ?? strlen($body);
+                    $answer = trim(substr($body, $question['end'], $next - $question['end']));
+                    if ($answer === '') {
+                        return $section[0];
+                    }
+                    $items[] = ['question' => $question['text'], 'answer' => $answer];
+                }
+
+                return $section[1].substr($body, 0, $questions[0]['offset'])
+                    .view('partials.kv.blog-faq', ['items' => $items, 'group' => 'blog-faq-'.md5($section[1])])->render();
+            },
+            $html,
+        ) ?? $html;
     }
 }

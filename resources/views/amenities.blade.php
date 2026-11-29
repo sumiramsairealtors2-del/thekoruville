@@ -37,7 +37,29 @@
 
   .amenities-page .amenities-hero { --kv-diagonal-image-position: center 63%; }
 
-  .amenities-page .kv-btn { min-height: 46px; padding: 8px 18px; border-width: 1px; font-size: .875rem; letter-spacing: .04em; white-space: normal; text-align: center; }
+  .amenities-page .kv-btn {
+    min-height: 46px;
+    padding: 8px 18px;
+    border-width: 1px;
+    font-size: .875rem;
+    letter-spacing: .04em;
+    white-space: normal;
+    text-align: center;
+    transition: background-color .3s var(--kv-ease), color .3s var(--kv-ease), border-color .3s var(--kv-ease);
+  }
+
+  .amenities-page .kv-btn:is(:hover, :focus-visible) {
+    --btn-bg: var(--kv-gold-soft);
+    --btn-fg: var(--kv-ink);
+    border-color: var(--kv-gold-soft);
+    transform: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .amenities-page .kv-btn { transition: none; }
+  }
   .amenities-page .amenities-section { padding: clamp(32px, 5vw, 74px) var(--amenities-padding); border-bottom: 1px solid var(--amenities-line); }
   .amenities-page .amenities-shell { width: 100%; max-width: 1340px; margin-inline: auto; }
   .amenities-page .amenities-intro { max-width: 74ch; margin: 0 auto clamp(20px, 3vw, 38px); text-align: center; }
@@ -119,13 +141,26 @@
   .amenities-page .amenities-benefits p { margin-top: 8px; }
   .amenities-page .amenities-managed .amenities-benefits {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 clamp(18px, 3.5vw, 48px);
+    gap: clamp(10px, 1.5vw, 20px);
     margin-top: clamp(16px, 3vw, 34px);
   }
 
   .amenities-page .amenities-managed .amenities-benefits article {
-    padding: 16px 0;
-    border-top: 1px solid var(--amenities-line);
+    display: grid;
+    grid-template-columns: clamp(62px, 7vw, 100px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(10px, 1.5vw, 18px);
+    padding: clamp(12px, 1.6vw, 22px);
+    border: 1px solid var(--amenities-line);
+    border-radius: 16px;
+    background: var(--amenities-paper);
+  }
+
+  .amenities-page .amenities-chapter-image {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 9px;
   }
 
   .amenities-page .amenities-story-stage { display: none; }
@@ -134,7 +169,7 @@
     .amenities-page .amenities-story.is-scroll-linked {
       --story-top: calc(var(--kv-header) + 20px);
       --story-height: clamp(405px, 65svh, 590px);
-      --story-step: clamp(210px, 36svh, 360px);
+      --story-step: clamp(165px, 26svh, 280px);
       position: relative;
       min-height: calc(var(--story-height) + var(--story-step) * var(--story-steps));
     }
@@ -169,11 +204,34 @@
     }
 
     .amenities-page .amenities-story-slide.is-active { z-index: 1; opacity: 1; }
-    .amenities-page .amenities-story-copy { align-self: center; padding: clamp(22px, 3.6vw, 52px); }
+    .amenities-page .amenities-story-copy {
+      align-self: center;
+      padding: clamp(22px, 3.6vw, 52px);
+      transform: translateY(12px);
+      transition: transform .45s var(--kv-ease);
+    }
+    .amenities-page .amenities-story-slide.is-active .amenities-story-copy { transform: none; }
     .amenities-page .amenities-story-copy h3 { font-size: clamp(1.9rem, 3.5vw, 3.75rem); }
     .amenities-page .amenities-story-copy :is(.amenities-label, p) { color: inherit; }
     .amenities-page .amenities-story-copy p { margin-top: 14px; }
     .amenities-page .amenities-story-slide img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+
+    .amenities-page .amenities-story-progress {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 2;
+      height: 4px;
+      background: #11160e70;
+    }
+
+    .amenities-page .amenities-story-progress::before {
+      content: "";
+      display: block;
+      width: var(--story-progress, 0%);
+      height: 100%;
+      background: var(--kv-gold-soft);
+      transition: width .35s var(--kv-ease);
+    }
   }
 
   .amenities-page .amenities-advantages .amenities-shell {
@@ -209,13 +267,34 @@
   .amenities-page .amenities-visit-content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--amenities-gap); }
   .amenities-page .amenities-visit p { max-width: 70ch; margin-top: 12px; color: inherit; }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .amenities-page .amenities-hero .kv-diagonal-hero-copy:not(:focus-within) > *,
+    .amenities-page .kv-page-reveal.is-in:not(:focus-within) {
+      animation: amenities-enter .65s var(--kv-ease) var(--amenities-delay, 0ms) backwards;
+    }
+
+    .amenities-page .amenities-hero h1 { --amenities-delay: 65ms; }
+    .amenities-page .amenities-hero p { --amenities-delay: 130ms; }
+    .amenities-page .amenities-hero .kv-diagonal-hero-actions { --amenities-delay: 195ms; }
+    .amenities-page :is(.amenities-zones, .amenities-gallery-grid, .amenities-benefits) > :nth-child(even) {
+      --amenities-delay: 90ms;
+    }
+
+    @keyframes amenities-enter {
+      from { opacity: .48; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+
   @media (max-width: 900px) {
     .amenities-page .amenities-managed .amenities-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 720px) {
+    .amenities-page :is(.amenities-intro, .amenities-gallery-heading) { text-align: start; }
     .amenities-page :is(.amenities-zones, .amenities-villa) { grid-template-columns: 1fr; }
-    .amenities-page .amenities-villa > img { grid-row: 2; aspect-ratio: 1.5; }
+    .amenities-page .amenities-villa > img { aspect-ratio: 1.75; border-radius: 16px; }
+    .amenities-page .amenities-gallery .amenities-shell { padding: 0; }
     .amenities-page .amenities-gallery-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: clamp(180px, 53vw, 330px) clamp(120px, 32vw, 200px);
@@ -225,6 +304,7 @@
     .amenities-page .amenities-managed .amenities-section-heading,
     .amenities-page .amenities-advantages .amenities-shell { grid-template-columns: 1fr; }
     .amenities-page .amenities-managed .amenities-section-heading img {
+      grid-row: 1;
       height: clamp(180px, 50vw, 325px);
       min-height: 0;
     }
@@ -233,6 +313,7 @@
 
   @media (max-width: 480px) {
     .amenities-page :is(.amenities-managed, .amenities-advantages) .amenities-benefits { grid-template-columns: 1fr; }
+    .amenities-page .amenities-visit .kv-btn { width: 100%; }
   }
 </style>
 @include('partials.kv.diagonal-hero-styles')
@@ -272,7 +353,7 @@
   <section class="amenities-hero kv-diagonal-hero" aria-labelledby="amenities-title">
     <div class="kv-diagonal-hero-copy">
       <span class="kv-diagonal-hero-label">The Koru Ville · Kilawali</span>
-      <h1 id="amenities-title">Amenities</h1>
+      <h1 id="amenities-title">Resort-Style <span>Amenities</span></h1>
       <p>A resort-themed plotted community designed for the way you want to live, gather and build.</p>
       <nav class="kv-diagonal-hero-actions" aria-label="Explore amenities">
         <a href="#pool-and-lawns" class="kv-btn kv-btn--olive">Pool &amp; grounds</a>
@@ -287,7 +368,7 @@
 
   <section id="amenities" class="amenities-section amenities-showcase" aria-labelledby="amenities-heading">
     <div class="amenities-shell">
-      <div class="amenities-intro">
+      <div class="amenities-intro kv-page-reveal">
         <span class="amenities-label">About The Koru Ville</span>
         <h2 id="amenities-heading">A Resort Style Community at the Gateway to Jim Corbett</h2>
         <p>Choose one of three plot categories, 111, 125 or 139 sq. yd, and the Koru Ville team builds a duplex villa to that category’s fixed design within two years of purchase. Every villa design includes a private pool, and residents share a clubhouse and a common pool across the 3.5-acre township. Planned as a second home near Jim Corbett for families in Delhi NCR and other cities, it comes with owner stay days and a managed rental model, while the project team handles upkeep.</p>
@@ -295,7 +376,7 @@
 
       <div class="amenities-zones">
         @foreach ($amenityZones as $zone)
-          <article id="{{ $zone['id'] }}">
+          <article class="kv-page-reveal" id="{{ $zone['id'] }}">
             <img src="{{ asset($zone['image']) }}" alt="" loading="lazy" decoding="async">
             <div class="amenities-zone-copy">
               <h3>{{ $zone['title'] }}</h3>
@@ -310,9 +391,9 @@
 
   <section id="villa-amenities" class="amenities-section amenities-villa-section" aria-labelledby="villa-amenities-heading">
     <div class="amenities-shell amenities-villa">
-      <img src="{{ asset('assets/img/kv/gallery-1440.webp') }}" width="1440" height="612"
+      <img class="kv-page-reveal" src="{{ asset('assets/img/kv/gallery-1440.webp') }}" width="1440" height="612"
            alt="Architectural rendering of villas set among landscaped gardens" loading="lazy" decoding="async">
-      <div>
+      <div class="kv-page-reveal">
         <span class="amenities-label">Plot Categories & Villa Designs</span>
         <h2 id="villa-amenities-heading">Residential Plots Near Jim Corbett: Mayoora, Mriga & Simha</h2>
         <dl class="amenities-villa-features">
@@ -327,14 +408,14 @@
 
   <section class="amenities-section amenities-gallery" aria-labelledby="amenities-gallery-title">
     <div class="amenities-shell">
-      <div class="amenities-gallery-heading">
+      <div class="amenities-gallery-heading kv-page-reveal">
         <h2 id="amenities-gallery-title">Amenities Gallery</h2>
         <p>Architectural illustrations of the poolside, grounds and villas.</p>
       </div>
 
       <div class="amenities-gallery-grid">
         @foreach ($amenityGallery as $photo)
-          <figure>
+          <figure class="kv-page-reveal">
             <img src="{{ asset($photo['image']) }}" alt="" loading="lazy" decoding="async">
             <figcaption>{{ $photo['title'] }}</figcaption>
           </figure>
@@ -345,9 +426,11 @@
 
   <section class="amenities-section amenities-managed" id="how-to-book" aria-labelledby="amenities-managed-title">
     <div class="amenities-shell amenities-story">
-      <div class="amenities-story-stage" aria-hidden="true"></div>
+      <div class="amenities-story-stage" aria-hidden="true">
+        <div class="amenities-story-progress"></div>
+      </div>
       <div class="amenities-story-source">
-        <div class="amenities-section-heading">
+        <div class="amenities-section-heading kv-page-reveal">
           <div class="amenities-managed-lead">
             <span class="amenities-label">A Managed Second Home</span>
             <h2 id="amenities-managed-title">A Weekend Home Near Jim Corbett, Looked After While You Are Away</h2>
@@ -357,29 +440,47 @@
                width="1000" height="1000" loading="lazy" decoding="async">
         </div>
         <div class="amenities-benefits">
-          <article data-story-image="{{ asset('assets/img/kv/plot-1-860.webp') }}">
-            <h3>Dedicated Stay Privileges</h3>
-            <p>Enjoy ownership when you stay at your villa each year, which gives you the freedom to unwind and reconnect with nature at your own retreat.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/plot-1-860.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Dedicated Stay Privileges</h3>
+              <p>Enjoy ownership when you stay at your villa each year, which gives you the freedom to unwind and reconnect with nature at your own retreat.</p>
+            </div>
           </article>
-          <article data-story-image="{{ asset('assets/img/kv/kr2.webp') }}">
-            <h3>Year-around Maintenance</h3>
-            <p>The Koru Ville team handles maintenance, security, and management of community villas.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/kr2.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Year-around Maintenance</h3>
+              <p>The Koru Ville team handles maintenance, security, and management of community villas.</p>
+            </div>
           </article>
-          <article data-story-image="{{ asset('assets/img/kv/why-1040.webp') }}">
-            <h3>Guest Bookings When You Are Away</h3>
-            <p>The villa can be offered for holidays, weekend getaways, events and leisure stays.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/why-1040.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Guest Bookings When You Are Away</h3>
+              <p>The villa can be offered for holidays, weekend getaways, events and leisure stays.</p>
+            </div>
           </article>
-          <article data-story-image="{{ asset('assets/img/kv/gallery-1440.webp') }}">
-            <h3>Rental Payout Per Agreed Terms</h3>
-            <p>The team pays a fixed rental payout as per the agreement. Rental income and occupancy are not guaranteed beyond what the agreement states.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/gallery-1440.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Rental Payout Per Agreed Terms</h3>
+              <p>The team pays a fixed rental payout as per the agreement. Rental income and occupancy are not guaranteed beyond what the agreement states.</p>
+            </div>
           </article>
-          <article data-story-image="{{ asset('assets/img/kv/plot-2-860.webp') }}">
-            <h3>Share Your Retreat In Your Absence</h3>
-            <p>The villa can be booked for special occasions, weekend holidays, corporate events, and leisure stays.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/plot-2-860.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Share Your Retreat In Your Absence</h3>
+              <p>The villa can be booked for special occasions, weekend holidays, corporate events, and leisure stays.</p>
+            </div>
           </article>
-          <article data-story-image="{{ asset('assets/img/kv/gallery-1920.webp') }}">
-            <h3>Clear Ownership Details</h3>
-            <p>Everything you find clearly in the agreement, including stay days, rental payout, and management responsibilities.</p>
+          <article class="kv-page-reveal">
+            <img class="amenities-chapter-image" src="{{ asset('assets/img/kv/gallery-1920.webp') }}" alt="" loading="lazy" decoding="async">
+            <div class="amenities-chapter-copy">
+              <h3>Clear Ownership Details</h3>
+              <p>Everything you find clearly in the agreement, including stay days, rental payout, and management responsibilities.</p>
+            </div>
           </article>
         </div>
       </div>
@@ -388,40 +489,40 @@
 
   <section class="amenities-section amenities-advantages" id="second-home-advantages" aria-labelledby="amenities-advantages-title">
     <div class="amenities-shell">
-      <img class="amenities-advantages-image" src="{{ asset('assets/img/kv/why-800.webp') }}"
+      <img class="amenities-advantages-image kv-page-reveal" src="{{ asset('assets/img/kv/why-800.webp') }}"
            alt="Architectural rendering of a villa set against wooded hills" loading="lazy" decoding="async">
       <div>
-        <div class="amenities-section-heading">
+        <div class="amenities-section-heading kv-page-reveal">
           <span class="amenities-label">Second Homes in Kilawali</span>
           <h2 id="amenities-advantages-title">Advantages of a Second Home and Weekend Home in Kilawali</h2>
           <p>Kilawali is a serene, small village near Jim Corbett National Park. Here's what a holiday home here gives a family that a city home can't.</p>
         </div>
         <div class="amenities-benefits">
-          <article>
+          <article class="kv-page-reveal">
             <h3>Access to Nature</h3>
             <p>Trees, gardens and fresh air to enjoy every single day.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>Near Jim Corbett National Park</h3>
             <p>Spend family time visiting the park and seeing its wildlife, birds and forests up close.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>A Serene Environment</h3>
             <p>A hushed, peaceful place to relax and unwind.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>An Ideal Holiday Destination</h3>
             <p>A ready base to return to for holidays and weekends.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>Fresh, Clean Air</h3>
             <p>Far less pollution than the city, for a genuinely healthy environment.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>Plenty to Explore Nearby</h3>
             <p>Jim Corbett National Park, Garjiya Devi Temple, Corbett Falls, the Kosi River and Tumaria Dam are all within easy reach for quality family time.</p>
           </article>
-          <article>
+          <article class="kv-page-reveal">
             <h3>Easy Access</h3>
             <p>Well-connected roads to Ramnagar and Kashipur keep the peaceful setting within easy driving distance.</p>
           </article>
@@ -432,7 +533,7 @@
 
   <section class="amenities-section amenities-visit" aria-labelledby="amenities-visit-heading">
     <div class="amenities-shell amenities-visit-content">
-      <div>
+      <div class="kv-page-reveal">
         <h2 id="amenities-visit-heading">Plan a Private Visit</h2>
         <p>Plots near Jim Corbett National Park are more than just an investment — Buyers and investors have a chance to build a luxury villa that reflects their lifestyle. The Koru Ville is a thoughtfully designed thematic township for those seeking a closer connection to nature and a welcome escape from the city’s hustle. Our team will help you explore suitable plots, experience the site personally, and understand the pricing clearly.</p>
       </div>
@@ -449,7 +550,7 @@
     const story = document.querySelector('.amenities-story');
     const stage = story.querySelector('.amenities-story-stage');
     const intro = story.querySelector('.amenities-managed-lead');
-    const chapters = [...story.querySelectorAll('[data-story-image]')];
+    const chapters = [...story.querySelectorAll('.amenities-chapter-copy')];
     const desktop = window.matchMedia('(min-width: 901px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)');
     let slides = [];
     let active = -1;
@@ -467,6 +568,7 @@
 
       slides[active]?.classList.remove('is-active');
       slides[next].classList.add('is-active');
+      stage.style.setProperty('--story-progress', `${(next + 1) / slides.length * 100}%`);
       active = next;
     }
 
@@ -481,13 +583,12 @@
           slide.className = 'amenities-story-slide';
           const copy = source.cloneNode(true);
           copy.className = 'amenities-story-copy';
-          copy.removeAttribute('data-story-image');
           copy.querySelector('[id]')?.removeAttribute('id');
           const image = new Image();
           image.alt = '';
           image.loading = 'lazy';
           image.decoding = 'async';
-          image.src = source.dataset.storyImage || story.querySelector('.amenities-section-heading img').src;
+          image.src = source.parentElement.querySelector('img').src;
           slide.append(copy, image);
           return slide;
         });

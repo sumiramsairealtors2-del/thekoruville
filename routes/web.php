@@ -337,8 +337,12 @@ Route::get('/sitemap.xml', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/blog', [PostController::class, 'index'])
+Route::match(['get', 'post'], '/blog', [PostController::class, 'index'])
     ->name('posts.index');
+
+Route::match(['get', 'post'], '/blog/page/{page}', [PostController::class, 'index'])
+    ->where('page', '[1-9][0-9]{0,8}')
+    ->name('posts.page');
 
 Route::get('/blog/{post}', [PostController::class, 'show'])
     ->name('posts.show');

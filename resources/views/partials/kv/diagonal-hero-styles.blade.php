@@ -32,6 +32,7 @@
   .kv-diagonal-hero h1 {
     margin-block: 20px;
     font-size: var(--kv-diagonal-heading-size, clamp(3rem, 6.6vw, 7rem));
+    font-weight: 500;
     line-height: .99;
   }
 
@@ -63,7 +64,14 @@
     margin-top: 26px;
   }
 
-  .kv-diagonal-hero-actions a:not(.kv-btn) { font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+  .kv-diagonal-hero-actions a:not(.kv-btn) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 
   .kv-diagonal-hero .kv-diagonal-hero-actions .kv-btn {
     min-height: 46px;
@@ -83,13 +91,38 @@
 
   @media (max-width: 720px) {
     .kv-diagonal-hero { min-height: 0; }
-    .kv-diagonal-hero .kv-diagonal-hero-copy { width: 100%; padding-block: 26px 20px; }
+    .kv-diagonal-hero .kv-diagonal-hero-copy { width: 100%; padding: 12px clamp(16px, 4vw, 28px) 20px; }
+    .kv-diagonal-hero h1 {
+      font-size: var(--kv-diagonal-mobile-heading-size, clamp(2.35rem, 8vw, 3.6rem));
+      line-height: 1.06;
+      margin-block: 12px;
+      text-wrap: balance;
+    }
+    .kv-diagonal-hero .kv-diagonal-hero-label { font-size: .75rem; }
+    .kv-diagonal-hero .kv-diagonal-hero-actions { gap: 4px 16px; margin-top: 16px; }
     .kv-diagonal-hero .kv-diagonal-hero-image {
-      --kv-diagonal-cut: 8%;
-      --kv-diagonal-round: 12px;
       position: static;
       width: 100%;
-      height: clamp(200px, 65vw, 380px);
+      height: auto;
+      object-fit: contain;
+      border-radius: 0;
+      clip-path: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .kv-diagonal-hero .kv-diagonal-hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kv-diagonal-hero .kv-diagonal-hero-actions .kv-btn { grid-column: 1 / -1; justify-self: start; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kv-page-reveal.is-in:not(:focus-within) {
+      animation: kv-page-enter .55s var(--kv-ease);
+    }
+
+    @keyframes kv-page-enter {
+      from { opacity: .78; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
     }
   }
 </style>

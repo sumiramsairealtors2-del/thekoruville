@@ -14,6 +14,9 @@
 @section('title', $post->meta_title ?? $post->title)
 @section('description', $post->meta_description ?? Str::limit(strip_tags($post->content ?? ''), 160))
 @section('hero', '1')
+@if($coverImage)
+  @section('heroCover', '1')
+@endif
 
 @section('head')
 @vite('resources/css/blog.css')
@@ -69,7 +72,7 @@
 
   @include('partials.kv.blog-hero', [
     'heading' => $post->title,
-    'image' => asset('assets/img/kv/gallery-1440.webp'),
+    'image' => $coverImage,
     'isArticle' => true,
   ])
 
@@ -123,12 +126,6 @@
                 @endforeach
               </ol>
             </details>
-          @endif
-
-          @if($coverImage)
-            <figure class="blog-article-cover">
-              <img src="{{ $coverImage }}" alt="" loading="lazy" decoding="async">
-            </figure>
           @endif
 
           @if($excerpt)
@@ -253,17 +250,17 @@
   @endif
 
   {{-- ================================================================= cta --}}
-  <section class="kv-subsection kv-subsection--olive kv-art-cta blog-cta">
+  <section class="kv-subsection blog-visit blog-cta" aria-labelledby="article-visit-title">
     <div class="kv-shell">
       <div class="kv-cta-row">
         <div>
-          <span class="kv-eyebrow">Ready to see it in person?</span>
-          <h2 class="kv-display">Plots at the gateway to Jim Corbett</h2>
-          <p class="kv-lede" style="color:rgba(235,228,204,.72);max-width:52ch;">Share your details and our team will call with availability, pricing and a site-visit slot.</p>
+          <p class="blog-visit__location">Ready to see it in person?</p>
+          <h2 class="kv-display" id="article-visit-title">Plots at the gateway to Jim Corbett</h2>
+          <p class="blog-visit__description">Share your details and our team will call with availability, pricing and a site-visit slot.</p>
         </div>
         <div class="kv-cta-row__actions">
-          <button type="button" class="kv-btn kv-btn--gold" data-kv-open="enquiry">Enquire About Plots</button>
-          <a class="kv-btn kv-btn--outline" href="{{ url('/blog') }}">Back to the Blog</a>
+          <button type="button" class="kv-btn kv-btn--olive" data-kv-open="enquiry">Enquire About Plots</button>
+          <a class="kv-btn kv-btn--ghost" href="{{ url('/blog') }}">Back to the Blog</a>
         </div>
       </div>
     </div>

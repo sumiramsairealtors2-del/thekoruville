@@ -34,7 +34,8 @@
 
 <div class="blog-page blog-index">
   @include('partials.kv.blog-hero', [
-    'heading' => 'The Koru Ville Blog',
+    'heading' => 'The Koru ',
+    'headingAccent' => 'Ville Blog',
     'image' => asset('assets/img/kv/kr2.webp'),
     'isArticle' => false,
   ])
@@ -50,7 +51,8 @@
       <aside class="blog-sidebar" aria-label="Explore the blog">
         <div class="blog-sidebar-search">
           <h3>Search</h3>
-          <form action="{{ route('posts.index') }}" method="GET" class="blog-search-form" role="search">
+          <form action="{{ route('posts.index') }}" method="POST" class="blog-search-form" role="search">
+            @csrf
             <label class="sr-only" for="blog-search">Search blog</label>
             <input type="search" name="q" id="blog-search" placeholder="Search articles…" value="{{ $query }}" autocomplete="off">
             <button type="submit" aria-label="Search">
@@ -102,7 +104,7 @@
 
             @if($posts->hasPages())
               <div class="kv-pagination">
-                {{ $posts->onEachSide(1)->links('pagination.kv') }}
+                {{ $posts->onEachSide(1)->links('pagination.kv', ['query' => $query]) }}
               </div>
             @endif
           @endfragment
@@ -112,18 +114,22 @@
   </section>
 </div>
 
-<section class="kv-subsection kv-subsection--olive blog-cta">
+<section class="kv-subsection blog-visit" aria-labelledby="blog-visit-title">
   <div class="kv-shell">
-    <div class="kv-cta-row">
-      <div>
-        <span class="kv-eyebrow">Plan a visit</span>
-        <h2 class="kv-display">See the plots for yourself</h2>
-        <p class="kv-lede" style="color:rgba(235,228,204,.72);max-width:52ch;">Walk the site with our team, understand the layout and get the current price list — no pressure, just information.</p>
+    <div class="blog-visit__card">
+      <div class="blog-visit__content">
+        <p class="blog-visit__location">Kilawali, Kashipur · Uttarakhand</p>
+        <h2 class="kv-display" id="blog-visit-title">See the plots for yourself</h2>
+        <p class="blog-visit__description">Walk the site with our team, compare plot sizes and ask about current availability and pricing.</p>
+        <div class="blog-visit__actions">
+          <button type="button" class="kv-btn kv-btn--olive" data-kv-open="enquiry">Request a Site Visit</button>
+          <a class="kv-btn kv-btn--ghost" href="{{ route('pricing') }}">View Layout &amp; Price</a>
+        </div>
       </div>
-      <div class="kv-cta-row__actions">
-        <button type="button" class="kv-btn kv-btn--gold" data-kv-open="enquiry">Enquire About Plots</button>
-        <a class="kv-btn kv-btn--outline" href="{{ url('/') }}#layout-price">View Layout &amp; Price</a>
-      </div>
+      <figure class="blog-visit__media">
+        <img src="{{ asset('assets/img/kv/kr2.webp') }}" width="1672" height="941" alt="Architectural rendering of The Koru Ville in Kilawali" loading="lazy" decoding="async">
+        <figcaption>Architectural rendering</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -148,15 +154,15 @@
       timer = setTimeout(updateResults, delay);
     }
     async function updateResults() {
-      const query = input.value.trim();
-      const url = new URL(form.action);
-      if (query) url.searchParams.set('q', query);
-      const endpoint = new URL(url);
-      endpoint.searchParams.set('_results', '1');
       const request = new AbortController();
       pending = request;
       try {
-        const response = await fetch(endpoint, { signal: request.signal });
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          signal: request.signal,
+        });
         if (!response.ok) throw new Error('Blog search failed');
         const fragment = document.createElement('template');
         fragment.innerHTML = await response.text();
@@ -165,7 +171,7 @@
         if (!grid) throw new Error('Missing search results');
         results.replaceChildren(fragment.content);
         status.textContent = `${grid.dataset.resultCount} found.`;
-        window.history.replaceState(window.history.state, '', url);
+        window.history.replaceState(window.history.state, '', form.action);
       } catch {
         if (request.signal.aborted) return;
         status.classList.remove('sr-only');

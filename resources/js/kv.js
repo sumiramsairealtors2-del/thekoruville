@@ -150,7 +150,7 @@ import './kv-motion.js';
   restartHero();
 
   /* ------------------------------------------------------------- reveal */
-  var reveals = $$('.kv-reveal');
+  var reveals = $$('.kv-reveal, .kv-page-reveal');
   if (reveals.length) {
     if ('IntersectionObserver' in window && !reduceMotion) {
       var io = new IntersectionObserver(function (entries) {
@@ -333,7 +333,7 @@ import './kv-motion.js';
   });
 
   /* ----------------------------------------------------------------- faq */
-  $$('.kv-faq__q').forEach(function (btn) {
+  $$('button.kv-faq__q').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var item = btn.closest('.kv-faq__item');
       var open = item.classList.contains('is-open');
