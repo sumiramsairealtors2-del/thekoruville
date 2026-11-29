@@ -30,22 +30,27 @@ class WebsitePost extends Post
 
     public function coverImageUrl(): ?string
     {
-        if (!$this->cover_image) {
-            return null;
-        }
-
-        $path = ltrim($this->cover_image, '/');
-        if (str_starts_with($path, 'blog_images/')
-            && config('database.connections.live_blog.database')
-            && !is_file(public_path('storage/'.$path))) {
-            return rtrim(config('database.connections.live_blog.image_base_url'), '/').'/'.$path;
-        }
-
-        return asset('storage/'.$path);
+        return $this->publicImageUrl($this->cover_image);
     }
 
     public function homepageImageUrl(): ?string
     {
-        return $this->homepage_image ? asset('storage/'.ltrim($this->homepage_image, '/')) : null;
+        return $this->publicImageUrl($this->homepage_image);
+    }
+
+    private function publicImageUrl(?string $image): ?string
+    {
+        if (!$image) {
+            return null;
+        }
+
+        $path = ltrim($image, '/');
+        $legacyImageBase = config('database.connections.live_blog.image_base_url');
+
+        if ($legacyImageBase && str_starts_with($path, 'blog_images/')) {
+            return rtrim($legacyImageBase, '/').'/'.$path;
+        }
+
+        return asset('storage/'.$path);
     }
 }

@@ -56,7 +56,7 @@ return [
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',
             'strict' => true,
-            'image_base_url' => env('LIVE_BLOG_IMAGE_BASE_URL', 'https://thekoruville.com/storage'),
+            'image_base_url' => env('LIVE_BLOG_IMAGE_BASE_URL', 'https://thekoruville.com/storage/app/public'),
         ],
 
         'mysql' => [
