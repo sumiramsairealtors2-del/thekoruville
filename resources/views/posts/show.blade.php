@@ -69,17 +69,27 @@
 
 <article class="kv-art blog-page blog-article">
 
-  @include('partials.kv.blog-hero', [
-    'heading' => $post->title,
-    'image' => $coverImage,
-    'isArticle' => true,
-  ])
+  <div @class(['blog-hero-frame', 'blog-hero-frame--cover' => $coverImage])>
+    @if($coverImage)
+      <img class="blog-hero-cover" src="{{ $coverImage }}" alt="" fetchpriority="high">
+    @endif
+  </div>
 
   <div class="kv-art-body">
     <div class="kv-shell">
       <div class="kv-art-grid">
 
         <div class="kv-art-main">
+          <header class="blog-article-heading">
+            <a class="blog-article-back" href="{{ route('posts.index') }}">
+              <span aria-hidden="true">&larr;</span>
+              All articles
+            </a>
+            <h1 id="blog-hero-title">{{ $post->title }}</h1>
+            @if($excerpt)
+              <p class="blog-article-intro">{{ $excerpt }}</p>
+            @endif
+          </header>
           <div class="kv-art-meta">
             <div class="kv-art-byline">
               <span class="kv-art-avatar" aria-hidden="true">KV</span>
@@ -125,10 +135,6 @@
                 @endforeach
               </ol>
             </details>
-          @endif
-
-          @if($excerpt)
-            <p class="blog-article-intro">{{ $excerpt }}</p>
           @endif
 
           <div class="kv-prose kv-art-prose">

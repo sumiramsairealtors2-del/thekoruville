@@ -37,7 +37,6 @@
     'heading' => 'The Koru ',
     'headingAccent' => 'Ville Blog',
     'image' => asset('assets/img/kv/kr2.webp'),
-    'isArticle' => false,
   ])
 
   <section class="blog-shell blog-listing" aria-labelledby="blog-listing-title">
@@ -88,7 +87,7 @@
         <p id="blog-search-status" role="status" class="sr-only"></p>
         <div id="blog-search-results">
           @fragment('blog-results')
-            <div class="kv-bloggrid" data-result-count="{{ $posts->total().' '.Str::plural('article', $posts->total()) }}">
+            <div class="kv-bloggrid" data-current-page="{{ $posts->currentPage() }}" data-result-count="{{ $posts->total().' '.Str::plural('article', $posts->total()) }}">
               @forelse($posts as $post)
                 @include('partials.kv.blog-card', ['entry' => $post, 'level' => 'h3'])
               @empty
@@ -146,40 +145,67 @@
     let timer;
     let pending;
     function scheduleSearch(delay) {
+      scheduleUpdate(form.action, { method: 'POST', body: new FormData(form) }, delay);
+    }
+    function scheduleUpdate(url, options, delay = 0, isPagination = false) {
       clearTimeout(timer);
       pending?.abort();
       status.classList.add('sr-only');
-      status.textContent = 'Searching…';
+      status.textContent = isPagination ? 'Loading articles…' : 'Searching…';
       results.setAttribute('aria-busy', 'true');
-      timer = setTimeout(updateResults, delay);
+      timer = setTimeout(() => updateResults(url, options, isPagination), delay);
     }
-    async function updateResults() {
+    async function updateResults(url, options, isPagination) {
       const request = new AbortController();
       pending = request;
       try {
-        const response = await fetch(form.action, {
-          method: 'POST',
-          body: new FormData(form),
+        const response = await fetch(url, {
+          ...options,
           headers: { 'X-Requested-With': 'XMLHttpRequest' },
           signal: request.signal,
         });
-        if (!response.ok) throw new Error('Blog search failed');
+        if (!response.ok) throw new Error('Blog results request failed');
         const fragment = document.createElement('template');
         fragment.innerHTML = await response.text();
         if (request.signal.aborted) return;
         const grid = fragment.content.querySelector('[data-result-count]');
-        if (!grid) throw new Error('Missing search results');
+        if (!grid) throw new Error('Missing blog results');
+        const restoreFocus = isPagination && results.contains(document.activeElement);
         results.replaceChildren(fragment.content);
-        status.textContent = `${grid.dataset.resultCount} found.`;
-        window.history.replaceState(window.history.state, '', form.action);
+        status.textContent = isPagination
+          ? `Page ${grid.dataset.currentPage}. ${grid.dataset.resultCount} found.`
+          : `${grid.dataset.resultCount} found.`;
+        if (restoreFocus) {
+          const currentPage = results.querySelector('[aria-current="page"]');
+          if (currentPage) {
+            currentPage.tabIndex = -1;
+            currentPage.focus({ preventScroll: true });
+          }
+        }
+        if (!isPagination) window.history.replaceState(window.history.state, '', form.action);
       } catch {
         if (request.signal.aborted) return;
         status.classList.remove('sr-only');
-        status.textContent = 'Search results could not be updated. Try again.';
+        status.textContent = 'Blog results could not be updated. Try again.';
       } finally {
         if (!request.signal.aborted) results.removeAttribute('aria-busy');
       }
     }
+    results.addEventListener('click', (event) => {
+      const link = event.target.closest('.kv-pagination a');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey
+        || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      scheduleUpdate(link.href, {}, 0, true);
+    });
+    results.addEventListener('submit', (event) => {
+      if (!event.target.closest('.kv-pagination')) return;
+      event.preventDefault();
+      scheduleUpdate(event.submitter?.formAction || event.target.action, {
+        method: 'POST',
+        body: new FormData(event.target),
+      }, 0, true);
+    });
     input.addEventListener('input', (event) => {
       if (!event.isComposing) scheduleSearch(250);
     });
