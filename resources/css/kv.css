@@ -2093,8 +2093,8 @@ summary.kv-faq__q::-webkit-details-marker{display:none}
   font-family:var(--kv-font-display);font-size:23px;line-height:1.42;font-style:italic;color:#3f482f;
 }
 .kv-art-prose blockquote p:last-child{margin-bottom:0}
-.kv-table-wrap{overflow-x:auto;margin:26px 0;border:1px solid rgba(49,57,34,.14);border-radius:14px;background:var(--kv-cream-3)}
-.kv-table-wrap table{margin:0;min-width:540px;font-size:13px}
+.kv-table-wrap{overflow-x:auto;margin:26px 0;border-radius:14px;background:var(--kv-cream-3)}
+.kv-table-wrap table{margin:0;min-width:540px;font-size:13px; width: 100%;}
 .kv-table-wrap th:first-child,.kv-table-wrap td:first-child{padding-left:18px}
 .kv-table-wrap th:last-child,.kv-table-wrap td:last-child{padding-right:18px}
 
